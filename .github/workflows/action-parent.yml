@@ -23,7 +23,7 @@ concurrency:
 
 jobs: 
   deploy_sandbox_environment: #Delegate the actual Terraform deployment to workflows/github-action-pipeline.yml
-    uses: ./.github/workflows/github-action-pipeline.yml
+    uses: ./.github/workflows/sandbox-apply.yml
 
     with: 
       terraform_directory: "terraform/sandbox_stage/"
