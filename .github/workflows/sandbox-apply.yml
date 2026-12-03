@@ -1,0 +1,81 @@
+name: Azure Terraform
+#Dependent on the main yaml which decides which yaml will be triggered
+on:
+  workflow_call:
+    #The workflow_call event is used to indicate that a workflow can be called by another workflow. 
+    #When a workflow is triggered with the workflow_call event, the event payload in the called workflow is the same event payload from the calling workflow.
+    #NB! This is different from workflow dispatch which manually trigger a workflow
+
+    inputs:
+
+      terraform_directory:
+        # Actual directory and environment values are passed from the parent workflow.
+        description: 'The directory containing the Terraform configuration (root module)'
+        required: true
+        type: string
+
+      environment:
+        # The environment values that are passed from the parent workflow.
+        description: "The GitHub environment to target (e.g., devm staging, prod)"
+        required: true #The value we set if we want the requirement to be fullfilled
+        type: string
+
+      plan_only:
+        description: "Set to true to only run terraform plan, not apply. Defaults to false."
+        required: false
+        type: boolean
+        default: false
+
+      terraform_version:
+        description: "The Terraform version to use"
+        required: false
+        type: string
+        default: "latest"
+
+      
+
+permissions:
+ id-token: write 
+ contents: read
+ deployments: write
+
+concurrency:
+ group: Akintola-Terraform-Sandbox
+ cancel-in-progress: false
+
+jobs:
+ terraform:
+  runs-on: ubuntu-latest
+
+  env:
+    ARM_CLIENT_ID: ${{ secrets.APP_REGISTRATION_CLIENTID }}
+    ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+    SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTION_ID }}
+
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v4
+
+    - name: Authenticate to Azure
+      uses: azure/login@v3
+      with:
+        client-id: ${{ secrets.APP_REGISTRATION_CLIENTID }}
+        tenant-id: ${{ secrets.TENANT_ID }}
+        subscription-id: ${{ secrets.SUBSCRIPTION_ID }}
+
+    - name: Initialize Terraform with terraform init command
+      run: terraform init -input=false
+
+    - name: Perform terraform plan command
+      run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+
+    - name: Terraform apply command which save terraform plan
+      if: ${{ github.event.inputs.operation == 'apply'}}
+      run: terraform apply -input=false -lock-timeout=5m tfplan
+
+
+
+    
