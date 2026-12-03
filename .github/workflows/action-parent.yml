@@ -1,0 +1,26 @@
+name: Deploy Connectivity Environment
+#Main yaml file, it decides which other action flows will be triggered
+
+
+on: 
+  push:
+    branches: 
+    - main # Trigger on pushes to main branch
+    paths: 
+      - "terraform/sandbox_stage/**" # Only trigger if changes are in the 'terraform/connection' directory
+
+concurrency: 
+  group: ${{github.workflow}}
+  cancel-in-progress: false
+
+jobs: 
+  deploy_sandbox_environment:
+    uses: ./.github/workflows/github-action-pipeline.yml
+
+    with: 
+      terraform_directory: "terraform/sandbox_stage/"
+      environment: "sandbox environment"
+    secrets: inherit #means GitHub passes all secrets available to the calling workflow to the reusable workflow.
+
+
+
