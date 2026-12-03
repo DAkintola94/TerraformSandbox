@@ -1,0 +1,57 @@
+
+# Terraform
+**/.terraform/**
+**/providers/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform.lock.hcl
+
+# Terraform plans
+*.tfplan
+
+# Terraform lock files (optional: normally commit these)
+# *.lock.hcl
+
+# Terraform variables
+*.tfvars
+*.tfvars.json
+
+# Terraform crash logs
+crash.log
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI config
+.terraformrc
+terraform.rc
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# OS files
+.DS_Store
+
+# Test repository
+GithubTester/
+
+# Local variables
+*.auto.tfvars
+*.auto.tfvars.json
+terraform.tfvars
+terraform.tfvars.json

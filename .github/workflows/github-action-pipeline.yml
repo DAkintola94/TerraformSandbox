@@ -1,0 +1,59 @@
+name: Azure Terraform
+
+on:
+  workflow_dispatch:
+    inputs:
+     operation:
+        description: 'Terraform operation to perform'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+         - plan 
+         - apply
+
+permissions:
+ id-token: write 
+ contents: read
+
+concurrency:
+ group: Akintola-Terraform-Sandbox
+ cancel-in-progress: false
+
+jobs:
+ terraform:
+  if: github.ref == 'refs/heads/main'
+  runs-on: ubuntu-latest
+
+  env:
+    ARM_CLIENT_ID: ${{ secrets.APP_REGISTRATION_CLIENTID }}
+    ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+    SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTION_ID }}
+
+  steps:
+    - name: Download repository
+      uses: actions/checkout@v4
+
+    - name: Install Terraform
+      uses: hashicorp/setup-terraform@v4
+
+    - name: Authenticate to Azure
+      uses: azure/login@v3
+      with:
+        client-id: ${{ secrets.APP_REGISTRATION_CLIENTID }}
+        tenant-id: ${{ secrets.TENANT_ID }}
+        subscription-id: ${{ secrets.SUBSCRIPTION_ID }}
+
+    - name: Initialize Terraform with terraform init command
+      run: terraform init -input=false
+
+    - name: Perform terraform plan command
+      run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+
+    - name: Terraform apply command which save terraform plan
+      if: ${{ github.event.inputs.operation == 'apply'}}
+      run: terraform apply -input=false -lock-timeout=5m tfplan
+
+
+
+    
