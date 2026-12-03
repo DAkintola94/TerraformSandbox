@@ -28,9 +28,8 @@ on:
 
       terraform_version:
         description: "The Terraform version to use"
-        required: false
+        required: true
         type: string
-        default: "latest"
 
 
 permissions:
