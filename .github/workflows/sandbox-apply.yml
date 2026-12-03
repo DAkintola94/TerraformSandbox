@@ -6,7 +6,7 @@ on:
     #When a workflow is triggered with the workflow_call event, the event payload in the called workflow is the same event payload from the calling workflow.
     #NB! This is different from workflow dispatch which manually trigger a workflow
 
-    inputs:
+    inputs: #Below are from the lines in the parents jobs => with: statemtents
 
       terraform_directory:
         # Actual directory and environment values are passed from the parent workflow.
@@ -32,16 +32,11 @@ on:
         type: string
         default: "latest"
 
-      
 
 permissions:
  id-token: write 
  contents: read
  deployments: write
-
-concurrency:
- group: Akintola-Terraform-Sandbox
- cancel-in-progress: false
 
 jobs:
  terraform:

@@ -7,19 +7,29 @@ on:
     branches: 
     - main # Trigger on pushes to main branch
     paths: 
-      - "terraform/sandbox_stage/**" # Only trigger if changes are in the 'terraform/connection' directory
+      - "terraform/sandbox_stage/**" # Only trigger if changes are in the 'terraform/sandbox_stage' directory
 
-concurrency: 
-  group: ${{github.workflow}}
-  cancel-in-progress: false
+  workflow_dispatch: #Allow manual trigger from GitHub UI
+    inputs:
+      plan_only:
+        description: ""
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+ group: Akintola-Terraform-Sandbox
+ cancel-in-progress: false
 
 jobs: 
-  deploy_sandbox_environment:
+  deploy_sandbox_environment: #Delegate the actual Terraform deployment to workflows/github-action-pipeline.yml
     uses: ./.github/workflows/github-action-pipeline.yml
 
     with: 
       terraform_directory: "terraform/sandbox_stage/"
       environment: "sandbox environment"
+      plan_only: ${{ inputs.plan_only }}
+      terraform_version: "latest"
     secrets: inherit #means GitHub passes all secrets available to the calling workflow to the reusable workflow.
 
 
